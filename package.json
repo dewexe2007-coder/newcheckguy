@@ -1,0 +1,12 @@
+{
+  "name": "checkguy",
+  "version": "2.0.0",
+  "private": true,
+  "description": "CheckGuy - fitness tracker with database-backed login and admin panel",
+  "dependencies": {
+    "pg": "^8.11.5",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2",
+    "cookie": "^0.6.0"
+  }
+}

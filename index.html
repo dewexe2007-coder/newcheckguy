@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CheckGuy - เช็กร่างกาย แอปคำนวณ BMI TDEE ออกกำลังกาย บันทึกน้ำหนัก สำหรับวัยรุ่นไทย">
+    <meta name="keywords" content="checkguy, เช็กร่างกาย, bmi, tdee, ดัชนีมวลกาย, แคลอรี่, ออกกำลังกาย, บันทึกน้ำหนัก, สุขภาพ, วัยรุ่น, ตรวจสุขภาพ, fitness, health, thailand, ไทย">
+    <meta name="author" content="FitTeen">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="CheckGuy - เช็กร่างกาย แอปสุขภาพสำหรับวัยรุ่น">
+    <meta property="og:description" content="คำนวณ BMI TDEE ออกกำลังกาย บันทึกน้ำหนัก และติดตามสถิติสุขภาพของคุณ">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://fitteen.vercel.app">
+    <meta name="theme-color" content="#D32F2F">
+    <title>CheckGuy - เช็กร่างกาย คำนวณ BMI TDEE ออกกำลังกาย บันทึกน้ำหนัก</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Login / Register Modal or Page Overlay -->
+    <div id="auth-container" class="auth-overlay">
+        <div class="auth-card">
+            <div class="auth-brand">
+                <img src="https://i.postimg.cc/vTQd66rZ/logo.png" alt="CheckGuy" class="logo">
+                <h2>CheckGuy</h2>
+            </div>
+            <p class="auth-subtitle">แอปเช็กร่างกายและสุขภาพสำหรับคุณ</p>
+
+            <div id="auth-error" class="auth-error" style="display:none;"></div>
+
+            <div class="form-group">
+                <label>ชื่อผู้ใช้งาน</label>
+                <input type="text" id="auth-username" placeholder="ชื่อผู้ใช้ของคุณ" autocomplete="username">
+            </div>
+            <div class="form-group">
+                <label>รหัสผ่าน</label>
+                <input type="password" id="auth-password" placeholder="รหัสผ่าน (อย่างน้อย 6 ตัวอักษร)" autocomplete="current-password">
+            </div>
+
+            <button class="btn-primary" id="auth-submit-btn" onclick="handleAuthSubmit()">เข้าสู่ระบบ</button>
+
+            <p class="auth-toggle">
+                <span id="auth-toggle-text">ยังไม่มีบัญชี?</span>
+                <a onclick="toggleAuthMode()">สมัครสมาชิก</a>
+            </p>
+        </div>
+    </div>
+
+    <div class="container" id="main-app-container" style="display: none;">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="nav-brand">
+                <img src="https://i.postimg.cc/vTQd66rZ/logo.png" alt="CheckGuy" class="logo">
+                <span>CheckGuy</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#" onclick="showPage('home')" class="nav-link active">หน้าแรก</a></li>
+                <li><a href="#" onclick="showPage('bmi')" class="nav-link">BMI</a></li>
+                <li><a href="#" onclick="showPage('tdee')" class="nav-link">TDEE</a></li>
+                <li><a href="#" onclick="showPage('workout')" class="nav-link">ออกกำลังกาย</a></li>
+                <li><a href="#" onclick="showPage('log')" class="nav-link">บันทึก</a></li>
+                <li><a href="#" onclick="showPage('stats')" class="nav-link">สถิติ</a></li>
+                <li><a href="#" onclick="showPage('profile')" class="nav-link">โปรไฟล์</a></li>
+                <li><a href="admin.html" id="nav-admin-link" class="nav-link" style="display:none;">🛠️ Admin</a></li>
+                <li><a href="#" onclick="handleLogout()" class="nav-link logout-btn">🚪 ออกจากระบบ</a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Home Page -->
+            <div id="home" class="page active">
+                <div class="hero">
+                    <div class="hero-content">
+                        <h1>สวัสดี! 👋 <span id="welcome-username">เพื่อนใหม่</span> ยินดีต้อนรับสู่ CheckGuy</h1>
+                        <p>แอปเช็กร่างกาย คำนวณ BMI TDEE ออกกำลังกาย บันทึกน้ำหนัก สำหรับวัยรุ่นไทย</p>
+                    </div>
+                </div>
+
+                <div class="features-grid">
+                    <div class="feature-card red" onclick="showPage('bmi')">
+                        <div class="feature-icon">📏</div>
+                        <h3>คำนวณ BMI</h3>
+                        <p>ตรวจสอบดัชนีมวลกาย</p>
+                        <button class="btn-small">เข้าไป →</button>
+                    </div>
+
+                    <div class="feature-card orange" onclick="showPage('tdee')">
+                        <div class="feature-icon">🔥</div>
+                        <h3>คำนวณ TDEE</h3>
+                        <p>พลังงานที่ใช้ต่อวัน</p>
+                        <button class="btn-small">เข้าไป →</button>
+                    </div>
+
+                    <div class="feature-card blue" onclick="showPage('workout')">
+                        <div class="feature-icon">💪</div>
+                        <h3>ออกกำลังกาย</h3>
+                        <p>แนะนำท่าออกกำลังกาย</p>
+                        <button class="btn-small">เข้าไป →</button>
+                    </div>
+
+                    <div class="feature-card green" onclick="showPage('log')">
+                        <div class="feature-icon">📝</div>
+                        <h3>บันทึกข้อมูล</h3>
+                        <p>บันทึกน้ำหนักและ BMI</p>
+                        <button class="btn-small">เข้าไป →</button>
+                    </div>
+
+                    <div class="feature-card purple" onclick="showPage('stats')">
+                        <div class="feature-icon">📈</div>
+                        <h3>สถิติ</h3>
+                        <p>ดูกราฟความก้าวหน้า</p>
+                        <button class="btn-small">เข้าไป →</button>
+                    </div>
+
+                    <div class="feature-card cyan" onclick="showPage('profile')">
+                        <div class="feature-icon">👤</div>
+                        <h3>โปรไฟล์</h3>
+                        <p>จัดการข้อมูลส่วนตัว</p>
+                        <button class="btn-small">เข้าไป →</button>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <p>💡 <strong>เคล็ดลับ:</strong> เริ่มต้นด้วยการกรอกข้อมูลโปรไฟล์ของคุณ แล้วใช้เครื่องมือคำนวณต่างๆ เพื่อติดตามสุขภาพของคุณ</p>
+                </div>
+            </div>
+
+            <!-- BMI Page -->
+            <div id="bmi" class="page">
+                <div class="page-header red-header">
+                    <h1>📏 คำนวณ BMI</h1>
+                    <p>ดัชนีมวลกาย (Body Mass Index)</p>
+                </div>
+
+                <div class="card">
+                    <h2>ข้อมูลของคุณ</h2>
+                    <div class="form-group">
+                        <label>น้ำหนัก (กิโลกรัม)</label>
+                        <input type="number" id="bmi-weight" placeholder="เช่น 55" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>ส่วนสูง (เซนติเมตร)</label>
+                        <input type="number" id="bmi-height" placeholder="เช่น 165" min="0">
+                    </div>
+                    <button class="btn-primary" onclick="calculateBMI()">คำนวณ BMI</button>
+
+                    <div id="bmi-result" class="result-box" style="display:none;">
+                        <div class="result-value" id="bmi-value"></div>
+                        <div class="result-label" id="bmi-label"></div>
+                        <button class="btn-secondary" onclick="saveBMI()">💾 บันทึก</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>เกณฑ์ BMI (สำหรับคนเอเชีย)</h2>
+                    <div class="bmi-scale">
+                        <div class="scale-item"><span class="dot" style="background:#2196F3;"></span> น้ำหนักน้อย: &lt; 18.5</div>
+                        <div class="scale-item"><span class="dot" style="background:#4CAF50;"></span> ปกติ: 18.5-22.9</div>
+                        <div class="scale-item"><span class="dot" style="background:#FF9800;"></span> น้ำหนักเกิน: 23-24.9</div>
+                        <div class="scale-item"><span class="dot" style="background:#FF5722;"></span> อ้วนระดับ 1: 25-29.9</div>
+                        <div class="scale-item"><span class="dot" style="background:#D32F2F;"></span> อ้วนระดับ 2: ≥ 30</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TDEE Page -->
+            <div id="tdee" class="page">
+                <div class="page-header orange-header">
+                    <h1>🔥 คำนวณ TDEE</h1>
+                    <p>พลังงานที่ใช้ต่อวัน (Total Daily Energy Expenditure)</p>
+                </div>
+
+                <div class="card">
+                    <h2>ข้อมูลส่วนตัว</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>เพศ</label>
+                            <div class="radio-group">
+                                <label><input type="radio" name="tdee-gender" value="male" checked> 👨 ชาย</label>
+                                <label><input type="radio" name="tdee-gender" value="female"> 👩 หญิง</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>อายุ (ปี)</label>
+                            <input type="number" id="tdee-age" placeholder="เช่น 16" min="0" max="120">
+                        </div>
+                        <div class="form-group">
+                            <label>น้ำหนัก (กก.)</label>
+                            <input type="number" id="tdee-weight" placeholder="เช่น 55" min="0">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>ส่วนสูง (ซม.)</label>
+                        <input type="number" id="tdee-height" placeholder="เช่น 165" min="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label>ระดับกิจกรรม</label>
+                        <div class="radio-group">
+                            <label><input type="radio" name="tdee-activity" value="1.2" checked> ไม่ออกกำลังกาย (×1.2)</label>
+                            <label><input type="radio" name="tdee-activity" value="1.375"> 1-3 วันต่อสัปดาห์ (×1.375)</label>
+                            <label><input type="radio" name="tdee-activity" value="1.55"> 3-5 วันต่อสัปดาห์ (×1.55)</label>
+                            <label><input type="radio" name="tdee-activity" value="1.725"> 6-7 วันต่อสัปดาห์ (×1.725)</label>
+                            <label><input type="radio" name="tdee-activity" value="1.9"> ออกกำลังกายหนัก (×1.9)</label>
+                        </div>
+                    </div>
+
+                    <button class="btn-primary" onclick="calculateTDEE()">คำนวณ TDEE</button>
+
+                    <div id="tdee-result" class="result-box" style="display:none;">
+                        <div class="result-item">
+                            <span>BMR:</span>
+                            <strong id="tdee-bmr"></strong>
+                        </div>
+                        <div class="result-item">
+                            <span>TDEE:</span>
+                            <strong id="tdee-value"></strong>
+                        </div>
+                        <div class="result-item">
+                            <span>ลดน้ำหนัก (500 cal/วัน):</span>
+                            <strong id="tdee-deficit"></strong>
+                        </div>
+                        <div class="result-item">
+                            <span>เพิ่มน้ำหนัก (500 cal/วัน):</span>
+                            <strong id="tdee-surplus"></strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Workout Page -->
+            <div id="workout" class="page">
+                <div class="page-header blue-header">
+                    <h1>💪 ออกกำลังกาย</h1>
+                    <p>เลือกเป้าหมายของคุณ</p>
+                </div>
+
+                <div class="goals-grid">
+                    <div class="goal-card" onclick="showWorkoutPlan('weight-loss')">
+                        <div class="goal-icon">🔥</div>
+                        <h3>ลดน้ำหนัก</h3>
+                        <p>เผาผลาญแคลอรี่มากขึ้น</p>
+                    </div>
+                    <div class="goal-card" onclick="showWorkoutPlan('muscle-gain')">
+                        <div class="goal-icon">💪</div>
+                        <h3>เพิ่มกล้ามเนื้อ</h3>
+                        <p>สร้างกล้ามเนื้อให้แข็งแรง</p>
+                    </div>
+                    <div class="goal-card" onclick="showWorkoutPlan('strength')">
+                        <div class="goal-icon">⚡</div>
+                        <h3>เพิ่มความแข็งแรง</h3>
+                        <p>ยกน้ำหนักให้มากขึ้น</p>
+                    </div>
+                    <div class="goal-card" onclick="showWorkoutPlan('general')">
+                        <div class="goal-icon">❤️</div>
+                        <h3>สุขภาพทั่วไป</h3>
+                        <p>ออกกำลังกายสม่ำเสมอ</p>
+                    </div>
+                </div>
+
+                <div id="workout-plan" class="card" style="display:none;">
+                    <h2 id="workout-title"></h2>
+                    <div id="workout-exercises"></div>
+                    <button class="btn-secondary" onclick="recordWorkoutDay()">✅ บันทึกวันออกกำลังกาย</button>
+                </div>
+            </div>
+
+            <!-- Log Page -->
+            <div id="log" class="page">
+                <div class="page-header green-header">
+                    <h1>📝 บันทึกข้อมูล</h1>
+                    <p>บันทึกน้ำหนักและ BMI ของคุณ</p>
+                </div>
+
+                <div class="card">
+                    <h2>บันทึกน้ำหนักวันนี้</h2>
+                    <div class="form-group">
+                        <label>น้ำหนัก (กก.)</label>
+                        <input type="number" id="log-weight" placeholder="เช่น 55" min="0" step="0.1">
+                    </div>
+                    <button class="btn-primary" onclick="addLogEntry()">บันทึก</button>
+                </div>
+
+                <div class="card">
+                    <h2>ประวัติการบันทึก</h2>
+                    <div id="log-entries" class="log-list"></div>
+                </div>
+            </div>
+
+            <!-- Stats Page -->
+            <div id="stats" class="page">
+                <div class="page-header purple-header">
+                    <h1>📈 สถิติ</h1>
+                    <p>ติดตามความก้าวหน้าของคุณ</p>
+                </div>
+
+                <div class="stats-summary">
+                    <div class="stat-card">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-content">
+                            <div class="stat-value" id="stat-entries">0</div>
+                            <div class="stat-label">รายการบันทึก</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🏃</div>
+                        <div class="stat-content">
+                            <div class="stat-value" id="stat-workouts">0</div>
+                            <div class="stat-label">วันออกกำลังกาย</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📉</div>
+                        <div class="stat-content">
+                            <div class="stat-value" id="stat-change">-</div>
+                            <div class="stat-label">เปลี่ยนแปลงน้ำหนัก</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>กราฟน้ำหนัก</h2>
+                    <canvas id="weight-chart" width="400" height="200"></canvas>
+                </div>
+
+                <div class="card">
+                    <h2>กราฟ BMI</h2>
+                    <canvas id="bmi-chart" width="400" height="200"></canvas>
+                </div>
+            </div>
+
+            <!-- Profile Page -->
+            <div id="profile" class="page">
+                <div class="page-header cyan-header">
+                    <h1>👤 โปรไฟล์</h1>
+                    <p>จัดการข้อมูลส่วนตัว</p>
+                </div>
+
+                <div class="card">
+                    <h2>ข้อมูลส่วนตัว</h2>
+                    <div class="form-group">
+                        <label>ชื่อผู้ใช้</label>
+                        <input type="text" id="profile-name" placeholder="กรอกชื่อของคุณ">
+                    </div>
+                    <div class="form-group">
+                        <label>อายุ</label>
+                        <input type="number" id="profile-age" placeholder="อายุ (ปี)" min="0" max="120">
+                    </div>
+                    <div class="form-group">
+                        <label>เพศ</label>
+                        <div class="radio-group">
+                            <label><input type="radio" name="profile-gender" value="male" checked> 👨 ชาย</label>
+                            <label><input type="radio" name="profile-gender" value="female"> 👩 หญิง</label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>ส่วนสูง (ซม.)</label>
+                        <input type="number" id="profile-height" placeholder="ส่วนสูง (ซม.)" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>น้ำหนัก (กก.)</label>
+                        <input type="number" id="profile-weight" placeholder="น้ำหนัก (กก.)" min="0" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label>เป้าหมายสุขภาพ</label>
+                        <select id="profile-goal">
+                            <option value="general">สุขภาพทั่วไป</option>
+                            <option value="weight-loss">ลดน้ำหนัก</option>
+                            <option value="muscle-gain">เพิ่มกล้ามเนื้อ</option>
+                            <option value="strength">เพิ่มความแข็งแรง</option>
+                        </select>
+                    </div>
+                    <button class="btn-primary" onclick="saveProfile()">💾 บันทึกโปรไฟล์</button>
+                </div>
+
+                <div class="card">
+                    <h2>ข้อมูลแอป</h2>
+                    <p><strong>FitTeen</strong></p>
+                    <p>แอปสุขภาพสำหรับวัยรุ่นไทย</p>
+                    <p>เวอร์ชัน 1.0.0</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
