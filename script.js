@@ -90,11 +90,15 @@ async function checkSession() {
 }
 
 // ============ Page Navigation ============
+let pageTransitionTimer;
+
 function showPage(pageName) {
-    document.querySelectorAll('.page').forEach(page => {
-        page.classList.remove('active');
-    });
-    document.getElementById(pageName).classList.add('active');
+    const nextPage = document.getElementById(pageName);
+    const currentPage = document.querySelector('.page.active');
+    if (!nextPage || currentPage === nextPage) return;
+
+    clearTimeout(pageTransitionTimer);
+    document.querySelectorAll('.page.page-exit').forEach(page => page.classList.remove('page-exit'));
 
     document.querySelectorAll('.nav-link').forEach(link => {
         link.classList.remove('active');
@@ -103,9 +107,21 @@ function showPage(pageName) {
         window.event.target.classList.add('active');
     }
 
-    if (pageName === 'log') loadLogEntries();
-    if (pageName === 'stats') loadStats();
-    if (pageName === 'profile') loadProfile();
+    const revealNextPage = () => {
+        document.querySelectorAll('.page.active').forEach(page => page.classList.remove('active'));
+        nextPage.classList.remove('page-exit');
+        nextPage.classList.add('active');
+        if (pageName === 'log') loadLogEntries();
+        if (pageName === 'stats') loadStats();
+        if (pageName === 'profile') loadProfile();
+    };
+
+    if (currentPage) {
+        currentPage.classList.add('page-exit');
+        pageTransitionTimer = setTimeout(revealNextPage, 220);
+    } else {
+        revealNextPage();
+    }
 }
 
 // ============ BMI Calculator ============
