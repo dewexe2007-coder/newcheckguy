@@ -24,6 +24,9 @@ function toggleAuthMode() {
     document.getElementById('auth-submit-btn').textContent = authMode === 'login' ? 'เข้าสู่ระบบ' : 'สมัครสมาชิก';
     document.getElementById('auth-toggle-text').textContent = authMode === 'login' ? 'ยังไม่มีบัญชี?' : 'มีบัญชีอยู่แล้ว?';
     document.querySelector('#auth-toggle-text + a').textContent = authMode === 'login' ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ';
+    document.getElementById('auth-confirm-password-group').style.display = authMode === 'register' ? 'block' : 'none';
+    document.getElementById('auth-confirm-password').value = '';
+    document.getElementById('auth-password').autocomplete = authMode === 'register' ? 'new-password' : 'current-password';
     document.getElementById('auth-error').style.display = 'none';
 }
 
@@ -36,9 +39,15 @@ function showAuthError(msg) {
 async function handleAuthSubmit() {
     const username = document.getElementById('auth-username').value.trim();
     const password = document.getElementById('auth-password').value;
+    const confirmPassword = document.getElementById('auth-confirm-password').value;
 
     if (!username || !password) {
         showAuthError('กรุณากรอกชื่อผู้ใช้และรหัสผ่าน');
+        return;
+    }
+
+    if (authMode === 'register' && password !== confirmPassword) {
+        showAuthError('รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน');
         return;
     }
 
@@ -66,6 +75,7 @@ async function handleLogout() {
     currentUser = null;
     document.getElementById('auth-username').value = '';
     document.getElementById('auth-password').value = '';
+    document.getElementById('auth-confirm-password').value = '';
     document.getElementById('main-app-container').style.display = 'none';
     document.getElementById('auth-container').style.display = 'flex';
 }
@@ -90,15 +100,11 @@ async function checkSession() {
 }
 
 // ============ Page Navigation ============
-let pageTransitionTimer;
-
 function showPage(pageName) {
-    const nextPage = document.getElementById(pageName);
-    const currentPage = document.querySelector('.page.active');
-    if (!nextPage || currentPage === nextPage) return;
-
-    clearTimeout(pageTransitionTimer);
-    document.querySelectorAll('.page.page-exit').forEach(page => page.classList.remove('page-exit'));
+    document.querySelectorAll('.page').forEach(page => {
+        page.classList.remove('active');
+    });
+    document.getElementById(pageName).classList.add('active');
 
     document.querySelectorAll('.nav-link').forEach(link => {
         link.classList.remove('active');
@@ -107,21 +113,9 @@ function showPage(pageName) {
         window.event.target.classList.add('active');
     }
 
-    const revealNextPage = () => {
-        document.querySelectorAll('.page.active').forEach(page => page.classList.remove('active'));
-        nextPage.classList.remove('page-exit');
-        nextPage.classList.add('active');
-        if (pageName === 'log') loadLogEntries();
-        if (pageName === 'stats') loadStats();
-        if (pageName === 'profile') loadProfile();
-    };
-
-    if (currentPage) {
-        currentPage.classList.add('page-exit');
-        pageTransitionTimer = setTimeout(revealNextPage, 220);
-    } else {
-        revealNextPage();
-    }
+    if (pageName === 'log') loadLogEntries();
+    if (pageName === 'stats') loadStats();
+    if (pageName === 'profile') loadProfile();
 }
 
 // ============ BMI Calculator ============
